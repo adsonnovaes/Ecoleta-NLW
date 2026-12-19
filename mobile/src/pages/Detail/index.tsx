@@ -1,15 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigation, useRoute } from '@react-navigation/native'
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native'
+import type { AppNavigationProp, RootStackParamList } from '../../routes';
 import { View, StyleSheet, TouchableOpacity, Image, Text, Linking } from 'react-native';
 import { Feather as Icon, FontAwesome } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { RectButton } from 'react-native-gesture-handler';
 import api from '../../services/api';
 import * as MailComposer from 'expo-mail-composer';
-
-interface Params {
-  point_id: number
-}
 
 interface Data {
   point: {
@@ -29,10 +26,10 @@ interface Data {
 const Detail = () => {
 
   const [data, setData] = useState<Data>({} as Data)
-  const navigation = useNavigation();
-  const route = useRoute();
+  const navigation = useNavigation<AppNavigationProp>();
+  const route = useRoute<RouteProp<RootStackParamList, 'Detail'>>();
 
-  const routeParams = route.params as Params;
+  const routeParams = route.params;
 
   useEffect(() => {
     api.get(`points/${routeParams.point_id}`).then(response => {
@@ -55,7 +52,8 @@ const Detail = () => {
   }
 
   function handleWhatsapp() {
-    Linking.openURL(`whatsapp://send?phone=${data.point.whatsapp}&text=Tenho interesse na coleta `)
+    const phone = String(data.point.whatsapp).replace(/\D/g, '');
+    Linking.openURL(`whatsapp://send?phone=${phone}&text=${encodeURIComponent('Tenho interesse na coleta')}`)
   }
 
   if (!data.point) {

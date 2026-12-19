@@ -1,18 +1,27 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createStackNavigator, StackNavigationProp } from '@react-navigation/stack';
 
 import Home from './pages/Home';
 import Points from './pages/Points';
 import Detail from './pages/Detail';
 
-const AppStack = createStackNavigator();
+export type RootStackParamList = {
+  Home: undefined;
+  Points: { uf: string; city: string };
+  Detail: { point_id: number };
+};
+
+export type AppNavigationProp = StackNavigationProp<RootStackParamList>;
+
+const AppStack = createStackNavigator<RootStackParamList>();
 
 const Routs = () => {
   return (
     <NavigationContainer>
-      <AppStack.Navigator headerMode='none'
+      <AppStack.Navigator
         screenOptions={{
+          headerShown: false,
           cardStyle: {
             backgroundColor: '#f0f0f5'
           }

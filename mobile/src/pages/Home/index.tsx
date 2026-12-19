@@ -3,11 +3,12 @@ import { Feather as Icon } from '@expo/vector-icons'
 import { View, Image, ImageBackground, StyleSheet, Text, TextInput } from 'react-native';
 import { RectButton } from 'react-native-gesture-handler'
 import { useNavigation } from '@react-navigation/native';
+import type { AppNavigationProp } from '../../routes';
 
 const Home = () => {
   const [uf, setUf] = useState('');
   const [city, setCity] = useState('');
-  const navigation = useNavigation();
+  const navigation = useNavigation<AppNavigationProp>();
 
   function handleNavigationToPoint() {
     navigation.navigate('Points', { uf, city })

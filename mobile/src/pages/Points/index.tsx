@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { AppNavigationProp, RootStackParamList } from '../../routes';
 import { View, StyleSheet, TouchableOpacity, Text, ScrollView, Image, Alert } from 'react-native';
 import Constants from 'expo-constants';
 import { Feather as Icon } from '@expo/vector-icons';
@@ -25,11 +26,6 @@ interface Points {
 
 }
 
-interface Params {
-  uf: string;
-  city: string;
-}
-
 const Points = () => {
 
   const [items, setItems] = useState<Item[]>([]);
@@ -37,10 +33,10 @@ const Points = () => {
   const [initialPosition, setInitialPosition] = useState<[number, number]>([0, 0])
   const [points, setPoints] = useState<Points[]>([])
 
-  const navigation = useNavigation();
-  const route = useRoute()
+  const navigation = useNavigation<AppNavigationProp>();
+  const route = useRoute<RouteProp<RootStackParamList, 'Points'>>()
 
-  const routeParams = route.params as Params;
+  const routeParams = route.params;
 
   useEffect(() => {
     async function loadPosition() {
@@ -78,7 +74,7 @@ const Points = () => {
       params: {
         city: routeParams.city,
         uf: routeParams.uf,
-        items: selectedItems
+        items: selectedItems.join(',')
 
       }
     }).then(response => {

@@ -1,6 +1,6 @@
 import React from 'react';
-import AppLoading from 'expo-app-loading';
 import { StatusBar } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Roboto_400Regular, Roboto_500Medium } from '@expo-google-fonts/roboto';
 import { Ubuntu_700Bold, useFonts } from '@expo-google-fonts/ubuntu';
 
@@ -14,15 +14,18 @@ export default function App() {
 
   })
 
+  // expo-app-loading foi removido do Expo; enquanto as fontes carregam a
+  // splash screen nativa continua visível.
   if (!fontsLoaded) {
-    return <AppLoading />
+    return null;
   }
 
   return (
-    <>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Android é edge-to-edge por padrão; a status bar já é transparente */}
+      <StatusBar barStyle="dark-content" />
       <Routs />
-    </>
+    </GestureHandlerRootView>
 
   );
 };
