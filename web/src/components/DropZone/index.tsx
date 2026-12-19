@@ -10,8 +10,13 @@ interface Props {
 const DropZone: React.FC<Props>= ({onFileUpload}) => {
     const [selectedFileUrl, setSelectedFileUrl] = useState('');
 
-    const onDrop = useCallback(acceptedFiles => {
+    const onDrop = useCallback((acceptedFiles: File[]) => {
         const file = acceptedFiles[0];
+
+        if (!file) {
+            alert('Envie uma imagem JPEG, PNG ou WEBP de até 2 MB.');
+            return;
+        }
 
         const fileUrl = URL.createObjectURL(file);
 
@@ -21,13 +26,16 @@ const DropZone: React.FC<Props>= ({onFileUpload}) => {
 
     const {getRootProps, getInputProps} = useDropzone({
         onDrop,
-        accept: 'image/*'
+        // mesmos formatos aceitos pelo servidor
+        accept: 'image/jpeg,image/png,image/webp',
+        maxSize: 2 * 1024 * 1024,
+        multiple: false,
     })
 
 
     return(
         <div className="dropzone" {...getRootProps()}>
-            <input {...getInputProps()} accept="image/*"/>
+            <input {...getInputProps()} />
 
             {
                 selectedFileUrl? <img src={selectedFileUrl} alt="point thumbnail"/>

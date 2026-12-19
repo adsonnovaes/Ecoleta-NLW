@@ -1,33 +1,51 @@
-import express, { response, request } from 'express';
+import fs from 'fs';
+import express, { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import multer from 'multer';
+import { errors } from 'celebrate';
 import routes from './routes';
-import path from 'path';
-import {errors} from 'celebrate';
+import { UPLOADS_FOLDER } from '../config/multer';
+import { CORS_ORIGIN, PORT } from './config/app';
 
 const app = express();
 
-app.use(cors())
-app.use(express.json())
-app.use(routes)
+app.disable('x-powered-by');
+// Mantém o parser de query do Express 4 (qs): o app mobile envia
+// items[]=1&items[]=2 ao filtrar pontos.
+app.set('query parser', 'extended');
+// As imagens são exibidas pelo front (outra origem), por isso cross-origin.
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({ origin: CORS_ORIGIN }));
+app.use(express.json({ limit: '100kb' }));
+app.use(routes);
 
-app.use('/uploads', express.static(path.resolve(__dirname, '..', 'uploads')));
+app.use('/uploads', express.static(UPLOADS_FOLDER, {
+    dotfiles: 'deny',
+    index: false,
+}));
+
+// Se a requisição falhar (validação, banco etc.), remove a imagem já gravada
+// para não acumular arquivos órfãos em uploads/.
+app.use((error: Error, request: Request, response: Response, next: NextFunction) => {
+    if (request.file?.path) {
+        fs.unlink(request.file.path, () => {});
+    }
+    next(error);
+});
 
 app.use(errors());
 
-app.listen(3333);
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+app.use((error: Error, request: Request, response: Response, next: NextFunction) => {
+    if (error instanceof multer.MulterError) {
+        return response.status(400).json({ message: 'Invalid upload: only JPEG, PNG or WEBP images up to 2 MB are allowed.' });
+    }
 
+    console.error(error);
+    return response.status(500).json({ message: 'Internal server error.' });
+});
 
-// rota: endereço completo da requisição
-// Recurso: qual entidade estamos acessando do sistema
-// Get: Buscar uma ou mais informações do back-end
-// Post: Criar uma nova informação no back-end
-// Put: atualizar uma informação existente no back-end
-// Delete: Remover uma informação no back-end
-// Comando para iniciar o servidor: npm run dev
-// instalando o knex: npm install knex
-
-// Tipos de parametros:
-// request param: parametros que vem na própria rota que identificam um recurso;
-// Query param:são parametros que não são necessáriamente obrigatorios, 
-// ex:um filtro de pesquisa, paginação
-// Request body: Parâmetros para criação/atualização de informações
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});

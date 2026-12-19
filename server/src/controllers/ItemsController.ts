@@ -1,5 +1,6 @@
 import { Response, Request } from 'express';
 import knex from '../database/connection';
+import { APP_URL } from '../config/app';
 
 class ItemsController {
     async index (request: Request,response: Response){
@@ -9,7 +10,7 @@ class ItemsController {
             return {
                 id: item.id,
                 title: item.title,
-                image_url: `http://localhost:3333/uploads/${item.image}`,
+                image_url: `${APP_URL}/uploads/${encodeURIComponent(item.image)}`,
             };
         });
     

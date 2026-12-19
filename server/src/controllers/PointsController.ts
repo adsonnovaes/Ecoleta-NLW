@@ -1,5 +1,6 @@
 import { Response, Request } from 'express';
 import knex from '../database/connection';
+import { APP_URL } from '../config/app';
 // request body : criação e edição, pra preencher os dados
 
 // query params: para filtros e paginações
@@ -15,7 +16,7 @@ class PointsController{
         const serializedPoints = points.map(point =>{
             return {
                 ...point,
-                image_url: `http://192.168.0.109:3333/uploads/${point.image}`,
+                image_url: `${APP_URL}/uploads/${encodeURIComponent(point.image)}`,
             };
         });
     
@@ -35,7 +36,7 @@ class PointsController{
 
         const serializedPoint = {
                 ...point,
-                image_url: `http://192.168.0.109:3333/uploads/${point.image}`,
+                image_url: `${APP_URL}/uploads/${encodeURIComponent(point.image)}`,
         };
 
         const items = await knex('items').join('point_items', 'items.id', '=', 'point_items.item_id').where('point_items.point_id', id).select('items.title');
@@ -48,34 +49,47 @@ class PointsController{
             name,email, whatsapp, latitude, longitude,
             city, uf, items
         } = request.body;
-    
-    
-        const trx = await knex.transaction();
+
+        if (!request.file) {
+            return response.status(400).json({ message: 'Image is required.' });
+        }
+
         const point = {
             image: request.file.filename, name, email, whatsapp,
             latitude, longitude, city, uf
         }
-    
-        // Querys 
-        const insertedIds = await trx('points').insert(point);
-    
-        const point_id = insertedIds[0];
 
-        const pointItems = items.split(',').map((item: string) => Number(item.trim())).map((item_id: number) => {
-            return {
-                item_id,
-                point_id,
-            }
-        })
-    
-        await trx('point_items').insert(pointItems);
-        
-        await trx.commit();
+        const pointItemIds = String(items)
+            .split(',')
+            .map((item: string) => Number(item.trim()))
+            .filter((item_id: number) => Number.isInteger(item_id) && item_id > 0);
 
-        return response.json({
-            id: point_id,
-            ...point,
-        })
+        const trx = await knex.transaction();
+
+        try {
+            const insertedIds = await trx('points').insert(point);
+
+            const point_id = insertedIds[0];
+
+            const pointItems = pointItemIds.map((item_id: number) => {
+                return {
+                    item_id,
+                    point_id,
+                }
+            })
+
+            await trx('point_items').insert(pointItems);
+
+            await trx.commit();
+
+            return response.json({
+                id: point_id,
+                ...point,
+            })
+        } catch (error) {
+            await trx.rollback();
+            throw error;
+        }
     }
 }
 
