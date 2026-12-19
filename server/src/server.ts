@@ -11,6 +11,9 @@ import { CORS_ORIGIN, PORT } from './config/app';
 const app = express();
 
 app.disable('x-powered-by');
+// Mantém o parser de query do Express 4 (qs): o app mobile envia
+// items[]=1&items[]=2 ao filtrar pontos.
+app.set('query parser', 'extended');
 // As imagens são exibidas pelo front (outra origem), por isso cross-origin.
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: CORS_ORIGIN }));
