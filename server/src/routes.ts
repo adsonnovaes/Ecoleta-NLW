@@ -22,14 +22,14 @@ routes.get('/items', itemsController.index);
 // validação 
 routes.post('/points', upload.single('image'), celebrate({
     body: Joi.object().keys({
-        name: Joi.string().required(),
-        email: Joi.string().required().email(),
-        whatsapp: Joi.number().required(),
-        latitude: Joi.number().required(),
-        longitude: Joi.number().required(),
-        city: Joi.string().required(),
-        uf: Joi.string().required().max(2),
-        items: Joi.string().required(),
+        name: Joi.string().trim().required().max(255),
+        email: Joi.string().required().email().max(255),
+        whatsapp: Joi.string().required().pattern(/^\d{8,15}$/),
+        latitude: Joi.number().required().min(-90).max(90),
+        longitude: Joi.number().required().min(-180).max(180),
+        city: Joi.string().trim().required().max(255),
+        uf: Joi.string().required().length(2),
+        items: Joi.string().required().pattern(/^\d+(\s*,\s*\d+)*$/),
     })
 }, {
     abortEarly: false

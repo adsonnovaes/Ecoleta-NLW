@@ -153,7 +153,12 @@ const CreatePoint = () => {
 			data.append('image', selectedFile);
 		}
 
-		await api.post('points', data);
+		try {
+			await api.post('points', data);
+		} catch {
+			alert('Não foi possível criar o ponto de coleta. Verifique os dados e a imagem (JPEG, PNG ou WEBP de até 2 MB).');
+			return;
+		}
 
 		history.push('/')
 
